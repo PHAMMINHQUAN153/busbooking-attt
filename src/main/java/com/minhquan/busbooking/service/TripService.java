@@ -1,5 +1,7 @@
 package com.minhquan.busbooking.service;
 
+import com.minhquan.busbooking.dto.TripSearchResponse;
+import java.time.LocalDate;
 import com.minhquan.busbooking.dto.TripRequest;
 import com.minhquan.busbooking.entity.Bus;
 import com.minhquan.busbooking.entity.Route;
@@ -74,7 +76,21 @@ public class TripService {
         findById(id);
         tripRepository.deleteById(id);
     }
+    @Transactional(readOnly = true)
+    public List<TripSearchResponse> search(String origin, String destination, LocalDate date) {
+        LocalDateTime from = date.atStartOfDay();
+        LocalDateTime now = LocalDateTime.now();
+        if (from.isBefore(now)) {
+            from = now; // hôm nay thì không hiện chuyến đã chạy
+        }
+        LocalDateTime to = date.plusDays(1).atStartOfDay();
 
+        return tripRepository
+                .search(TripStatus.SCHEDULED, origin.trim(), destination.trim(), from, to)
+                .stream()
+                .map(TripSearchResponse::from)
+                .toList();
+    }
     private void apply(Trip trip, Route route, Bus bus, TripRequest req) {
         trip.setRoute(route);
         trip.setBus(bus);
