@@ -27,6 +27,7 @@ jobs:
       - name: Start app
         run: |
           echo "DB_PASSWORD=Ci1-$(openssl rand -hex 12)" > .env
+          echo "ADMIN_PASSWORD=Ci2-$(openssl rand -hex 12)" >> .env
           docker compose up -d --build
           timeout 180 bash -c 'until curl -sf localhost:8080/api/routes; do sleep 5; done'
       - name: DAST
